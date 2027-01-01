@@ -9,16 +9,22 @@ ko.bindingHandlers['style'] = {
                 styleValue = "";
             }
 
+            var normalizedStyleName = styleName.replace(/-(\w)/g, function (all, letter) {
+                return letter.toUpperCase();
+            });
+            if (normalizedStyleName === "cssText" || typeof element.style[normalizedStyleName] === "function") {
+                // Skip cssText, which would set an arbitrary declaration block, and
+                // keys that would shadow CSSStyleDeclaration methods (e.g. setProperty)
+                return;
+            }
+
             if (jQueryInstance) {
                 jQueryInstance(element)['css'](styleName, styleValue);
             } else if (/^--/.test(styleName)) {
                 // Is styleName a custom CSS property?
                 element.style.setProperty(styleName, styleValue);
             } else {
-                styleName = styleName.replace(/-(\w)/g, function (all, letter) {
-                    return letter.toUpperCase();
-                });
-
+                styleName = normalizedStyleName;
                 var previousStyle = element.style[styleName];
                 element.style[styleName] = styleValue;
 
